@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Decision Helper</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#17243a;font-family:Arial,Helvetica,sans-serif}
+header{padding:28px 6vw;background:linear-gradient(120deg,#123b45,#0d9488);color:white}
+h1{margin:0;font-size:clamp(25px,4vw,36px)}header p{color:#d5f5ef;margin:9px 0 0}
+main{max-width:1050px;margin:25px auto;padding:0 18px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:white;border:1px solid #e2eaf0;border-radius:16px;padding:20px;box-shadow:0 4px 16px #123b450b}
+label{display:block;font-weight:600;margin:15px 0 7px}select,input{width:100%;padding:11px;border:1px solid #cfd9e4;border-radius:9px;font:inherit;background:white}
+button{padding:11px 15px;border:0;border-radius:9px;background:#0d9488;color:white;font-weight:700;cursor:pointer;margin:8px 6px 0 0}
+button.secondary{background:#e5f5f2;color:#09665e}.result{background:#eaf8f5;border-left:4px solid #0d9488;padding:15px;border-radius:10px;margin-top:15px;line-height:1.55}
+.muted{color:#61718a;font-size:13px;line-height:1.5}.chip{display:inline-block;padding:5px 9px;background:#edf2f7;border-radius:20px;font-size:12px;margin:3px}
+.hidden{display:none}.bar{height:12px;background:#e7edf2;border-radius:20px;overflow:hidden;margin-top:10px}.fill{height:100%;width:0;background:#0d9488}
+#quizFeedback{min-height:24px;font-weight:600;margin-top:10px}.option{display:block;width:100%;text-align:left;background:#edf4f5;color:#173d3a;margin:8px 0}
+@media(max-width:720px){.layout{grid-template-columns:1fr}header{padding:24px 20px}}
+</style>
+</head>
+<body>
+<header><h1>ML Decision Helper</h1><p>A beginner-friendly guide to choosing a suitable machine learning approach.</p></header>
+<main>
+<div class="layout">
+<section class="card">
+<h2>1. Describe your problem</h2>
+<p class="muted">Choose what your data looks like and what you want the model to do.</p>
+<label for="labels">Do you already have correct answers (labels) in your dataset?</label>
+<select id="labels"><option value="yes">Yes, each example has a known answer</option><option value="no">No, the data has no labels</option><option value="feedback">The system can receive rewards or feedback</option></select>
+<label for="goal">What is your main goal?</label>
+<select id="goal"><option value="category">Predict a category or class</option><option value="number">Predict a number</option><option value="groups">Find groups or patterns</option><option value="actions">Learn a sequence of actions</option></select>
+<label for="example">Choose an example problem</label>
+<select id="example"><option value="spam">Classify emails as spam or not spam</option><option value="house">Predict a house price</option><option value="customers">Group customers by similar behaviour</option><option value="game">Train an agent to play a game</option></select>
+<button id="recommendBtn">Get recommendation</button>
+<div id="recommendation" class="result hidden" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>2. Compare learning types</h2>
+<p class="muted">Select a learning type to see how it works.</p>
+<div>
+<button class="secondary typeBtn" data-type="supervised">Supervised</button>
+<button class="secondary typeBtn" data-type="unsupervised">Unsupervised</button>
+<button class="secondary typeBtn" data-type="reinforcement">Reinforcement</button>
+</div>
+<div id="typeInfo" class="result">Choose one of the three buttons to explore its definition and example.</div>
+<h3>Quick guide</h3>
+<p><span class="chip">Labelled data → Supervised</span><span class="chip">Unlabelled data → Unsupervised</span><span class="chip">Rewards → Reinforcement</span></p>
+</section>
+<section class="card">
+<h2>3. Try a mini knowledge check</h2>
+<p>Which approach is commonly used to predict a student's final numerical score from past labelled examples?</p>
+<button class="option quiz" data-correct="true">Supervised learning – regression</button>
+<button class="option quiz" data-correct="false">Unsupervised learning – clustering</button>
+<button class="option quiz" data-correct="false">Reinforcement learning</button>
+<div id="quizFeedback" aria-live="polite"></div>
+<button class="secondary" id="resetQuiz">Try again</button>
+</section>
+<section class="card">
+<h2>4. Build your own decision summary</h2>
+<p class="muted">Choose the data situation and create a short summary you can keep with your project notes.</p>
+<label for="dataType">Data situation</label>
+<select id="dataType"><option value="labelled">Labelled examples are available</option><option value="unlabelled">Only unlabelled data is available</option><option value="reward">The model learns from rewards</option></select>
+<label for="purpose">Purpose</label>
+<select id="purpose"><option value="classification">Classification</option><option value="regression">Regression</option><option value="clustering">Clustering</option><option value="policy">Action or policy learning</option></select>
+<button id="summaryBtn">Create summary</button>
+<div id="summary" class="result hidden" aria-live="polite"></div>
+</section>
+</div>
+</main>
+<footer style="text-align:center;color:#61718a;padding:24px;font-size:12px">Educational demonstration · Recommendations are starting points, not a substitute for evaluating real datasets.</footer>
+<script>
+const $=id=>document.getElementById(id);
+$('recommendBtn').addEventListener('click',()=>{
+ const labels=$('labels').value,goal=$('goal').value,ex=$('example').value;
+ let method='',why='',example='';
+ if(ex==='spam'){method='Supervised learning – classification';why='The emails have known labels (spam or not spam), and the goal is to predict a category.';example='Email spam filtering';}
+ else if(ex==='house'){method='Supervised learning – regression';why='Past house examples contain known prices, and the goal is to predict a numerical value.';example='House-price prediction';}
+ else if(ex==='customers'){method='Unsupervised learning – clustering';why='The aim is to discover naturally similar customer groups without pre-assigned group labels.';example='Customer segmentation';}
+ else{method='Reinforcement learning';why='An agent can learn actions by receiving rewards or feedback from its environment.';example='Game-playing agent';}
+ if(labels==='no'&&ex!=='customers'){method='Unsupervised learning may be a starting point';why='Your dataset has no labels. Consider whether clustering or another exploratory method can help before choosing a prediction model.';}
+ if(labels==='feedback'){method='Reinforcement learning';why='Feedback or rewards can guide an agent towards useful actions.';}
+ if(labels==='yes'&&goal==='number'){method='Supervised learning – regression';why='Regression is suitable when labelled examples have numerical target values.';}
+ if(labels==='yes'&&goal==='category'){method='Supervised learning – classification';why='Classification is suitable when labelled examples have category targets.';}
+ $('recommendation').classList.remove('hidden');
+ $('recommendation').innerHTML='<strong>Suggested approach: '+method+'</strong><p>'+why+'</p><span class="chip">Example: '+example+'</span>';
+});
+const details={
+ supervised:'<strong>Supervised learning</strong><p>Trains on labelled examples, where each input has a known target. Common tasks: classification and regression.</p><p><em>Example:</em> Predict whether an email is spam using previously labelled emails.</p>',
+ unsupervised:'<strong>Unsupervised learning</strong><p>Works with unlabelled data to discover patterns, structures, or groups.</p><p><em>Example:</em> Group customers by similar purchasing behaviour.</p>',
+ reinforcement:'<strong>Reinforcement learning</strong><p>An agent learns by taking actions and receiving rewards or penalties from an environment.</p><p><em>Example:</em> An agent learns a strategy in a game through repeated feedback.</p>'
+};
+document.querySelectorAll('.typeBtn').forEach(b=>b.addEventListener('click',()=>{$('typeInfo').innerHTML=details[b.dataset.type];}));
+document.querySelectorAll('.quiz').forEach(b=>b.addEventListener('click',()=>{
+ $('quizFeedback').textContent=b.dataset.correct==='true'?'Correct! Regression predicts a numerical value from labelled examples.':'Not quite. Look for the option that uses labelled examples and predicts a number.';
+ $('quizFeedback').style.color=b.dataset.correct==='true'?'#08745f':'#a14b18';
+}));
+$('resetQuiz').addEventListener('click',()=>{$('quizFeedback').textContent='';});
+$('summaryBtn').addEventListener('click',()=>{
+ const d=$('dataType').value,p=$('purpose').value;
+ const methods={labelled:'Supervised learning',unlabelled:'Unsupervised learning',reward:'Reinforcement learning'};
+ const purposes={classification:'Classification predicts a category.',regression:'Regression predicts a numerical value.',clustering:'Clustering discovers groups in data.',policy:'Policy learning selects actions based on feedback.'};
+ $('summary').classList.remove('hidden');
+ $('summary').textContent='My data situation: '+d+'. Possible approach: '+methods[d]+'. Goal: '+purposes[p]+' I should check that the data and goal are compatible before selecting an algorithm.';
+});
+</script>
+</body></html>

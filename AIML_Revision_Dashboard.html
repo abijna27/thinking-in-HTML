@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIML Revision Dashboard</title>
+<style>
+:root{--ink:#17243a;--muted:#61718a;--line:#e4eaf2;--bg:#f4f7fb;--blue:#315ee8;--teal:#0d9488;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,#172c55,#315ee8);color:white;padding:28px 6vw}
+header p{margin:8px 0 0;color:#dbe6ff}h1{margin:0;font-size:clamp(25px,4vw,36px)}
+main{max-width:1100px;margin:26px auto;padding:0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.stat,.panel,.topic{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 14px #1d35570a}
+.stat strong{display:block;font-size:26px;margin-top:7px}.muted{color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+input,select,button{font:inherit;border-radius:10px;padding:11px 13px;border:1px solid var(--line)}
+input,select{background:white;min-width:180px;flex:1}
+button{background:var(--blue);color:white;border:0;cursor:pointer;font-weight:600}
+button.secondary{background:#edf2ff;color:#2448b8}button:focus,input:focus,select:focus{outline:3px solid #b9c8ff}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.topic{margin-bottom:12px}.topic h3{margin:0 0 7px}.topic p{line-height:1.5;color:var(--muted)}
+.answer{display:none;background:#f0f5ff;border-radius:10px;padding:12px;margin:10px 0;color:#263a63;line-height:1.5}
+.topic.open .answer{display:block}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.progress{height:10px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--teal);transition:width .2s}
+.quiz-option{display:block;width:100%;text-align:left;margin:8px 0;background:#f0f4ff;color:#20345c}
+#quizFeedback{font-weight:600;margin-top:10px;min-height:20px}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:12px}
+@media(max-width:760px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding:24px 20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AIML Revision Dashboard</h1>
+  <p>Organise your revision, practise key concepts, and track your learning progress.</p>
+</header>
+<main>
+  <section class="stats">
+    <div class="stat"><span class="muted">Topics completed</span><strong id="completedCount">0 / 4</strong></div>
+    <div class="stat"><span class="muted">Quiz score</span><strong id="scoreCount">Not attempted</strong></div>
+    <div class="stat"><span class="muted">Study progress</span><strong id="progressText">0%</strong></div>
+  </section>
+  <div class="panel">
+    <h2>My revision topics</h2>
+    <p class="muted">Search or filter a topic. Open a topic to reveal its quick notes, then mark it complete.</p>
+    <div class="toolbar">
+      <input id="searchBox" type="search" placeholder="Search topics..." aria-label="Search topics">
+      <select id="levelFilter" aria-label="Filter by category">
+        <option value="all">All categories</option><option value="basics">Fundamentals</option><option value="ml">Machine Learning</option><option value="evaluation">Evaluation</option>
+      </select>
+    </div>
+    <div id="topicList">
+      <article class="topic" data-category="basics">
+        <h3>1. Artificial Intelligence</h3><p class="muted">Understand the meaning and goal of AI.</p>
+        <div class="answer">Artificial Intelligence is a field of computer science that develops systems able to perform tasks that usually require human intelligence, such as reasoning, learning, and understanding language.</div>
+        <div class="actions"><button class="secondary revealBtn">Show quick notes</button><button class="completeBtn">Mark complete</button></div>
+      </article>
+      <article class="topic" data-category="ml">
+        <h3>2. Machine Learning</h3><p class="muted">Learn how systems find patterns from data.</p>
+        <div class="answer">Machine Learning is a branch of AI in which a model learns patterns from data and uses those patterns to make predictions or decisions without being explicitly programmed for every case.</div>
+        <div class="actions"><button class="secondary revealBtn">Show quick notes</button><button class="completeBtn">Mark complete</button></div>
+      </article>
+      <article class="topic" data-category="ml">
+        <h3>3. Types of Machine Learning</h3><p class="muted">Compare supervised, unsupervised, and reinforcement learning.</p>
+        <div class="answer">Supervised learning uses labelled examples; unsupervised learning finds patterns in unlabelled data; reinforcement learning learns through feedback such as rewards or penalties.</div>
+        <div class="actions"><button class="secondary revealBtn">Show quick notes</button><button class="completeBtn">Mark complete</button></div>
+      </article>
+      <article class="topic" data-category="evaluation">
+        <h3>4. Model Evaluation</h3><p class="muted">Review accuracy, precision, recall, and F1-score.</p>
+        <div class="answer">Accuracy measures overall correct predictions. Precision measures how many predicted positives are correct. Recall measures how many actual positives are found. F1-score balances precision and recall.</div>
+        <div class="actions"><button class="secondary revealBtn">Show quick notes</button><button class="completeBtn">Mark complete</button></div>
+      </article>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <section class="panel">
+      <h2>Progress tracker</h2><p class="muted">Mark topics complete as you revise them.</p>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <p id="progressMessage">Start with any topic to build your progress.</p>
+      <button class="secondary" id="resetBtn">Reset progress</button>
+    </section>
+    <section class="panel">
+      <h2>Quick knowledge check</h2>
+      <p>Which type of machine learning uses labelled training data?</p>
+      <button class="quiz-option" data-answer="wrong">Unsupervised learning</button>
+      <button class="quiz-option" data-answer="correct">Supervised learning</button>
+      <button class="quiz-option" data-answer="wrong">Reinforcement learning</button>
+      <div id="quizFeedback" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<footer>Student learning project · AIML Revision Dashboard</footer>
+<script>
+const topics=[...document.querySelectorAll('.topic')];
+const completed=new Set();
+const searchBox=document.getElementById('searchBox');
+const levelFilter=document.getElementById('levelFilter');
+function updateProgress(){
+  const count=completed.size, percent=Math.round(count/topics.length*100);
+  document.getElementById('completedCount').textContent=`${count} / ${topics.length}`;
+  document.getElementById('progressText').textContent=`${percent}%`;
+  document.getElementById('progressBar').style.width=percent+'%';
+  document.getElementById('progressMessage').textContent=count===topics.length?'Excellent! All topics completed.':`${topics.length-count} topic(s) left to revise.`;
+}
+function filterTopics(){
+  const term=searchBox.value.toLowerCase(), category=levelFilter.value;
+  topics.forEach(t=>{
+    const matchesText=t.innerText.toLowerCase().includes(term);
+    const matchesCategory=category==='all'||t.dataset.category===category;
+    t.style.display=matchesText&&matchesCategory?'block':'none';
+  });
+}
+searchBox.addEventListener('input',filterTopics);
+levelFilter.addEventListener('change',filterTopics);
+topics.forEach((topic,index)=>{
+  topic.querySelector('.revealBtn').addEventListener('click',e=>{
+    topic.classList.toggle('open');
+    e.currentTarget.textContent=topic.classList.contains('open')?'Hide quick notes':'Show quick notes';
+  });
+  topic.querySelector('.completeBtn').addEventListener('click',e=>{
+    if(completed.has(index)){completed.delete(index);e.currentTarget.textContent='Mark complete';}
+    else{completed.add(index);e.currentTarget.textContent='Completed ✓';}
+    updateProgress();
+  });
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  completed.clear();
+  topics.forEach(t=>{t.querySelector('.completeBtn').textContent='Mark complete';});
+  updateProgress();
+});
+document.querySelectorAll('.quiz-option').forEach(btn=>btn.addEventListener('click',()=>{
+  const correct=btn.dataset.answer==='correct';
+  document.getElementById('quizFeedback').textContent=correct?'Correct! Supervised learning uses labelled data.':'Not quite. Try again!';
+  document.getElementById('scoreCount').textContent=correct?'1 / 1':'Try again';
+}));
+</script>
+</body>
+</html>

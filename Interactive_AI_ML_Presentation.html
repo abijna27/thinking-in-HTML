@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive AI and ML Presentation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#eef3ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#172c4c;text-align:center}
+main{max-width:850px;margin:35px auto;padding:15px}
+.slide{display:none;background:#263d60;padding:35px;border-radius:18px;min-height:350px}
+.slide.active{display:block}
+h1{font-size:38px;color:#7ce2d3}
+h2{font-size:30px;color:#7ce2d3}
+p,li{font-size:18px;line-height:1.7}
+button{padding:12px 18px;margin:6px;border:0;border-radius:8px;background:#7ce2d3;color:#102238;font-weight:bold;cursor:pointer}
+.controls{text-align:center;margin-top:20px}
+#counter{margin:10px}
+#answer{display:none;background:#173d49;padding:15px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<h2>AI & ML Learning Presentation</h2>
+<p>Interactive Learning Series</p>
+</header>
+<main>
+<section class="slide active">
+<h1>Artificial Intelligence & Machine Learning</h1>
+<p>Explore how intelligent systems work and how machines learn from data.</p>
+<p>Learning goal: Understand AI, ML, learning types and applications.</p>
+</section>
+
+<section class="slide">
+<h2>What is Artificial Intelligence?</h2>
+<p>AI is a field of computer science that develops systems capable of performing tasks that usually require human intelligence.</p>
+<ul><li>Understanding language</li><li>Recognising images</li><li>Solving problems</li></ul>
+<p>Example: Voice assistants.</p>
+</section>
+
+<section class="slide">
+<h2>What is Machine Learning?</h2>
+<p>ML is a branch of AI where computers learn patterns from data and use them to make predictions.</p>
+<ul><li>Collect data</li><li>Train a model</li><li>Evaluate predictions</li></ul>
+<p>Example: Email spam detection.</p>
+</section>
+
+<section class="slide">
+<h2>Types of Machine Learning</h2>
+<ul>
+<li>Supervised learning: Uses labelled data.</li>
+<li>Unsupervised learning: Finds patterns in unlabelled data.</li>
+<li>Reinforcement learning: Learns through rewards and feedback.</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>Classification vs Regression</h2>
+<p>Classification predicts categories, such as spam or not spam.</p>
+<p>Regression predicts numerical values, such as house prices.</p>
+</section>
+
+<section class="slide">
+<h2>Applications of AI and ML</h2>
+<ul>
+<li>Healthcare: Medical image analysis</li>
+<li>Education: Personalised learning</li>
+<li>Banking: Fraud detection</li>
+<li>Transport: Travel-time prediction</li>
+<li>Shopping: Product recommendations</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>Quick Recap</h2>
+<p>AI is the broader field, while ML allows computers to learn patterns from data.</p>
+<button onclick="showAnswer()">Reveal Key Takeaway</button>
+<p id="answer">Choose the ML approach based on the data available and the problem goal. Always evaluate model performance.</p>
+</section>
+
+<div class="controls">
+<button onclick="previousSlide()">Previous</button>
+<span id="counter">Slide 1 of 7</span>
+<button onclick="nextSlide()">Next</button>
+<div id="dots"></div>
+</div>
+</main>
+
+<script>
+let current=0;
+const slides=document.querySelectorAll(".slide");
+
+function showSlide(n){
+current=Math.max(0,Math.min(n,slides.length-1));
+slides.forEach((slide,i)=>{
+slide.classList.toggle("active",i===current);
+});
+document.getElementById("counter").innerText=
+"Slide "+(current+1)+" of "+slides.length;
+document.querySelectorAll(".dot").forEach((dot,i)=>{
+dot.style.background=i===current?"#7ce2d3":"#52627a";
+});
+}
+
+function nextSlide(){showSlide(current+1)}
+function previousSlide(){showSlide(current-1)}
+
+function showAnswer(){
+let answer=document.getElementById("answer");
+answer.style.display=answer.style.display==="block"?"none":"block";
+}
+
+const dots=document.getElementById("dots");
+slides.forEach((slide,i)=>{
+let b=document.createElement("button");
+b.className="dot";
+b.innerText=i+1;
+b.onclick=()=>showSlide(i);
+dots.appendChild(b);
+});
+
+document.addEventListener("keydown",function(e){
+if(e.key==="ArrowRight")nextSlide();
+if(e.key==="ArrowLeft")previousSlide();
+});
+
+showSlide(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+
+BSERC GENAI INTERNSHIP – PROJECT 2
+THINKING IN HTML
+
+Page 1: AIML Student Revision Dashboard
+Prompt: Create a beginner-friendly interactive HTML revision dashboard for an AIML student. Include topic search, category filters, expandable notes, completion tracking, progress display, reset option and quiz.
+
+Page 2: Interactive Machine Learning Decision Helper
+Prompt: Create an interactive HTML tool that helps students understand when to use supervised, unsupervised and reinforcement learning. Include examples, comparisons, recommendations and a knowledge quiz.
+
+Page 3: Interactive AI/ML Learning Presentation
+Prompt: Create a simple interactive HTML presentation explaining AI, machine learning, types of ML, classification, regression and real-life applications. Include previous and next buttons, slide navigation and revealable takeaways.
+
+Improvement and testing prompts:
+1. Improve the page layout to make it clean, readable and mobile-friendly.
+2. Check that all buttons and interactive controls work correctly.
+3. Improve the explanations and provide clear feedback when users interact with the pages.
+
+Testing:
+All three HTML pages were opened in Google Chrome and their interactive controls were tested.
